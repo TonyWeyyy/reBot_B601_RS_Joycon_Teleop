@@ -9,7 +9,7 @@
 - `bash install.sh` uses the active conda env, otherwise creates `.venv` with Python 3.12 (falls back to `python3` 3.10+), installs deps and the vendored Joy-Con package, then runs the test suite.
 - SDKs are external. `arm.rebot_sdk_path` / `arm.sdk_path` in `config/default.yaml` point at local `rebot*` and `reBotArm_control_py` packages; the checked-in paths are machine-specific. `Settings.load()` fails fast if the URDF or hardware YAML is missing.
 - LeRobot requires separate install and `PYTHONPATH` setup; follow `learning/README.md`.
-- Full hardware-free suite: `python3 tools/smoke_test.py` (65 unittest tests). The README uses `python`; this shell only has `python3`.
+- Full hardware-free suite: `python3 tools/smoke_test.py` (66 unittest tests). The README uses `python`; this shell only has `python3`.
 - Single test: `python3 -m unittest tests.test_project.ProjectTests.test_03_soft_limits`
 - No lint, typecheck, formatter, codegen, or CI config exists. The smoke tests are the verification source of truth.
 
@@ -21,7 +21,7 @@
 - Run events are JSONL files under `logs/`.
 
 ## Invariants and gotchas
-- MuJoCo view uses `simulation.urdf` when it exists (currently a machine-specific RS digital-twin MJCF with mesh/light/table), then the official SDK full URDF, then the colored lightweight URDF. This only affects rendering, not kinematics or limits.
+- MuJoCo view uses `simulation.urdf` when it exists (`URDF/RS/rs_arm_scene.xml`, arm-only digital-twin MJCF with mesh/light/floor and no table/blocks), then falls back to the official SDK full URDF, then the colored lightweight URDF. This only affects rendering, not kinematics or limits.
 - Core control uses radians and a 7-element vector (6 joints + gripper) ordered `shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_yaw, wrist_roll, gripper`. Only the LeRobot boundary converts to degrees.
 - Never disable torque or power off in a bent pose. All stops must go through `safe_stop()`: smooth return-to-zero, wait for feedback, then disable. Don't bypass or replace this path. Sole exception: a second Ctrl+C during MIT homing is an explicit abort, so `safe_stop()` catches it and calls the SDK `stop(return_to_zero=False)` to genuinely disable before exiting, instead of leaving motors enabled.
 - `JointLimiter.validate()` allows a uniform 1° feedback tolerance on all seven channels: the RS all-zero folded pose sits exactly on the J2/J3 lower limits, so post-homing encoder drift of about -0.1° must not block restart (previously only the gripper had this tolerance). Command targets are still strictly clamped to the soft limits. Do not widen the tolerance beyond 1°; larger deviations require the official recovery tool and zero calibration check.

@@ -1,0 +1,33 @@
+<mujoco model="rebot_rs_arm_scene">
+  <include file="/home/tony/wey/rebot_developer/ReBot_Arm_DigitalTwin_RS/rebotarm_ros2_RS/src/rebotarm_mujoco_rs/models/rs_arm.xml"/>
+  <compiler angle="radian" meshdir="/home/tony/wey/rebot_developer/ReBot_Arm_DigitalTwin_RS/rebotarm_ros2_RS/src/rebotarm_mujoco_rs/models/meshes"/>
+
+  <option timestep="0.001" iterations="100" solver="Newton" integrator="implicitfast"/>
+
+  <contact>
+    <!-- 保留官方数字孪生碰撞排除（base_link/link1 及折叠臂连杆对），纯机械臂场景不含桌面或方块。 -->
+    <exclude body1="world" body2="link1"/>
+    <exclude body1="base_link" body2="link1"/>
+    <exclude body1="link2" body2="link5"/>
+    <exclude body1="link3" body2="link5"/>
+  </contact>
+
+  <statistic center="0.22 0 0.22" extent="0.60"/>
+
+  <visual>
+    <headlight diffuse="0.68 0.68 0.68" ambient="0.35 0.35 0.35" specular="0.1 0.1 0.1"/>
+    <rgba haze="0.15 0.22 0.30 1"/>
+    <global azimuth="125" elevation="-23"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.30 0.48 0.65" rgb2="0.04 0.06 0.08" width="512" height="3072"/>
+    <texture type="2d" name="rs_ground_tex" builtin="checker" mark="edge" rgb1="0.22 0.28 0.31" rgb2="0.10 0.14 0.16" markrgb="0.72 0.78 0.80" width="300" height="300"/>
+    <material name="rs_ground" texture="rs_ground_tex" texuniform="true" texrepeat="6 6" reflectance="0.12"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0.25 -0.15 1.3" dir="0.05 0.1 -1" directional="true"/>
+    <geom name="floor" type="plane" size="1 1 0.04" material="rs_ground" friction="1.2 0.01 0.001"/>
+  </worldbody>
+</mujoco>

@@ -18,13 +18,14 @@ class MuJoCoView:
         self._finger_targets = []
 
     def _model_paths(self):
+        candidates = []
         configured = self.settings.section("simulation").get("urdf")
         if configured:
             path = self.settings.resolve(configured)
             if path.is_file():
-                return [path]
-            print(f"[sim] 配置的可视化模型不存在，回退自动选择：{path}")
-        candidates = []
+                candidates.append(path)
+            else:
+                print(f"[sim] 配置的可视化模型不存在，回退自动选择：{path}")
         sdk_path = self.settings.section("arm").get("sdk_path")
         if sdk_path:
             official = self.settings.resolve(sdk_path) / "urdf/RS/urdf/ReBot_Arm_RS.urdf"
@@ -52,6 +53,8 @@ class MuJoCoView:
             except Exception as exc:
                 errors.append(f"{path}: {exc}")
                 continue
+            if errors:
+                print(f"[sim] 首选模型加载失败，已回退至：{path}", flush=True)
             print(f"[sim] MuJoCo 显示模型：{path}")
             break
         else:

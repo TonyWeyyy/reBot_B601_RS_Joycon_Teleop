@@ -1351,6 +1351,44 @@ class ProjectTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "安全上限"):
             Settings(self.settings.root, raw, self.settings.path).validate()
 
+    def test_66_arm_only_mujoco_scene_has_no_table_or_blocks_and_falls_back(self):
+        import xml.etree.ElementTree as ET
+
+        configured = self.settings.section("simulation").get("urdf")
+        self.assertEqual(configured, "URDF/RS/rs_arm_scene.xml")
+        scene_path = self.settings.resolve(configured)
+        self.assertTrue(scene_path.is_file())
+        root = ET.fromstring(scene_path.read_text(encoding="utf-8"))
+        xml_text = scene_path.read_text(encoding="utf-8")
+        for unwanted in ("task_table", "red_cube", "blue_block", "yellow_cylinder", "ik_target", "zone"):
+            self.assertNotIn(unwanted, xml_text)
+        includes = [elem.attrib.get("file", "") for elem in root.findall("include")]
+        self.assertTrue(any(path.endswith("rs_arm.xml") for path in includes))
+
+        # 确认当外部数字孪生路径不可用时，_model_paths 仍保留 URDF 回退候选；且若当前环境装有 mujoco 与外部资产，可直接加载纯机械臂场景。
+        view = MuJoCoView(self.settings, headless=True)
+        paths = view._model_paths()
+        self.assertEqual(paths[0], scene_path)
+        self.assertIn(self.settings.urdf_path, paths)
+
+        try:
+            import mujoco
+        except ImportError:
+            return
+        with MuJoCoView(self.settings, headless=True) as live_view:
+            self.assertIsNotNone(live_view.model)
+            live_view.update(self.settings.home)
+            body_names = {live_view.model.body(i).name for i in range(live_view.model.nbody)}
+            self.assertEqual(
+                body_names,
+                {
+                    "world", "base_link", "link1", "link2", "link3", "link4",
+                    "link5", "link6", "gripper_end", "gripper_coupler",
+                    "gripper_left", "gripper_right",
+                },
+            )
+            self.assertGreaterEqual(live_view.model.nlight, 1)
+
 
 if __name__ == "__main__":
     unittest.main()

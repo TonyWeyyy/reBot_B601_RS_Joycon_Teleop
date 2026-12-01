@@ -85,8 +85,8 @@ simulation:
   headless: false
   duration_s: null
   # 可视化模型；留空时优先官方 SDK 完整 URDF，失败回退轻量彩色模型。
-  # 当前指向本机 RS 数字孪生 MuJoCo 场景（含网格、灯光、桌面）；路径不存在会自动回退。
-  urdf: "/home/tony/wey/rebot_developer/ReBot_Arm_DigitalTwin_RS/rebotarm_ros2_RS/src/rebotarm_mujoco_rs/models/rs_grasp_scene.xml"
+  # 默认指向纯机械臂数字孪生场景（仅保留 RS 机械臂、地面与灯光，不含桌面与方块）；外部模型缺失时自动回退 URDF。
+  urdf: "URDF/RS/rs_arm_scene.xml"
 
 logging:
   directory: logs

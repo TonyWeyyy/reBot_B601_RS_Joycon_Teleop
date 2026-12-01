@@ -4,6 +4,7 @@
 
 - `RS/urdf/ReBot_Arm_RS.urdf`：来自 Seeed 官方 `reBotArm_control_py` 的 B601-RS 模型，保留作关节链、轴向、零位、惯性、限位和末端帧的权威来源。
 - `RS/urdf/ReBot_Arm_RS_simple.urdf`：由官方 RS 模型生成的轻量仿真版本，供本项目 FK／IK 和 MuJoCo 回退显示使用；已为每个 link 写入基础几何体颜色。
+- `RS/rs_arm_scene.xml`：默认 MuJoCo 纯机械臂数字孪生封装场景（引用本机 `rs_arm.xml` 网格模型并仅配置地面与灯光，不含桌面与方块）；外部数字孪生路径缺失时由 `MuJoCoView` 自动回退至上述 URDF。
 
 官方来源仓库：[Seeed-Projects/reBot-DevArm](https://github.com/Seeed-Projects/reBot-DevArm)。硬件配置中的原始模型路径为 `urdf/RS/urdf/ReBot_Arm_RS.urdf`，末端帧为 `gripper_end`。
 
